@@ -3,12 +3,5 @@
   "item.muledeer.mule_deer_spawn_egg": "Mule Deer Spawn Egg",
   "item.muledeer.mule_deer_antler": "Mule Deer Antler",
   "item.muledeer.raw_venison": "Raw Venison",
-  "item.muledeer.cooked_venison": "Cooked Venison",
-  "subtitles.muledeer.ambient": "Mule Deer grunts",
-  "subtitles.muledeer.fawn": "Fawn calls",
-  "subtitles.muledeer.hurt": "Mule Deer hurt",
-  "subtitles.muledeer.death": "Mule Deer dies",
-  "subtitles.muledeer.snort": "Mule Deer snorts",
-  "subtitles.muledeer.rut_call": "Buck calls",
-  "subtitles.muledeer.antler_clash": "Antlers clash"
+  "item.muledeer.cooked_venison": "Cooked Venison"
 }

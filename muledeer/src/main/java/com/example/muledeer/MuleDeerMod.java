@@ -12,6 +12,5 @@ public class MuleDeerMod {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModEntities.ENTITIES.register(bus);
         ModItems.ITEMS.register(bus);
-        ModSounds.SOUNDS.register(bus);
     }
 }
