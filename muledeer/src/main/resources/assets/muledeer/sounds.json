@@ -1,0 +1,9 @@
+{
+  "mule_deer_ambient":  {"subtitle": "subtitles.muledeer.ambient",  "sounds": ["muledeer:mule_deer/ambient"]},
+  "mule_deer_fawn":     {"subtitle": "subtitles.muledeer.fawn",     "sounds": ["muledeer:mule_deer/fawn"]},
+  "mule_deer_hurt":     {"subtitle": "subtitles.muledeer.hurt",     "sounds": ["muledeer:mule_deer/hurt"]},
+  "mule_deer_death":    {"subtitle": "subtitles.muledeer.death",    "sounds": ["muledeer:mule_deer/death"]},
+  "mule_deer_snort":    {"subtitle": "subtitles.muledeer.snort",    "sounds": ["muledeer:mule_deer/snort"]},
+  "mule_deer_rut_call": {"subtitle": "subtitles.muledeer.rut_call", "sounds": ["muledeer:mule_deer/rut_call"]},
+  "antler_clash":       {"subtitle": "subtitles.muledeer.antler_clash", "sounds": ["muledeer:mule_deer/antler_clash"]}
+}

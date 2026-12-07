@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="muledeer"
+version="1.0.0"
+displayName="Mule Deer"
+description='''
+Adds herding, stotting mule deer with forked antlers, genetics, venison and antler drops.
+'''
+
+[[dependencies.muledeer]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.muledeer]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
