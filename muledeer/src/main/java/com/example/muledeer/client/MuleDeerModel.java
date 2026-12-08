@@ -54,13 +54,12 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
         for (String s : new String[]{"l", "r"}) {
             ModelPart beam = head.getChild(s + "_beam");
             ModelPart beam2 = beam.getChild("beam_2");
-            ModelPart a = beam2.getChild("fork_a");
-            ModelPart b = beam2.getChild("fork_b");
+            ModelPart forkF = beam2.getChild("fork_f");
+            ModelPart forkR = beam2.getChild("fork_r");
             beams.add(beam);
-            tier1.add(a.getChild("tine_1"));
-            tier1.add(b.getChild("tine_1"));
-            tier2.add(a.getChild("tine_2"));
-            tier2.add(b.getChild("tine_2"));
+            tier1.add(forkR.getChild("g2"));
+            tier1.add(forkR.getChild("g3"));
+            tier2.add(forkF.getChild("g4"));
             tier3.add(beam.getChild("brow"));
         }
     }
@@ -74,19 +73,29 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
     }
 
     /**
-     * sx = +1 / -1 for the two sides. The main beam rises up and out, curves back inward, then splits into
-     * two forks; each fork splits again (the classic mule deer bifurcated rack). Brow tine near the base.
+     * Mule deer rack, modelled on the scoring diagram. sx = +1 / -1 for the two sides.
+     *  - main beam leaves the head going up, out and BACK, then curves forward and inward (the lyre / basket shape)
+     *  - at the top it splits in two:
+     *      front fork (F): sweeps forward, with a tine (G4) rising off it
+     *      rear fork: goes up and splits again into G2 (tallest, up and back) and G3 (up, a bit forward)
+     *  - small brow tine (G1) low on the beam
+     * Angles are relative to the parent; the head is tilted down ~0.4 rad, which is compensated in the first beam.
      */
     private static void antler(PartDefinition head, String side, float sx) {
-        PartDefinition beam = tine(head, side + "_beam", sx * 1.6F, -2.5F, 1.0F, 5.0F, 1.6F, -0.55F, 0.0F, sx * 0.6F);
-        PartDefinition beam2 = tine(beam, "beam_2", 0, -4.7F, 0, 5.0F, 1.4F, -0.2F, 0.0F, sx * -0.55F);
-        PartDefinition a = tine(beam2, "fork_a", 0, -4.7F, 0, 5.0F, 1.1F, -0.45F, 0.0F, sx * 0.3F);
-        PartDefinition b = tine(beam2, "fork_b", 0, -4.7F, 0, 4.5F, 1.1F, 0.55F, 0.0F, sx * -0.25F);
-        tine(a, "tine_1", 0, -4.2F, 0, 3.0F, 0.9F, -0.2F, 0.0F, sx * 0.55F);
-        tine(a, "tine_2", 0, -4.2F, 0, 2.6F, 0.9F, 0.3F, 0.0F, sx * -0.45F);
-        tine(b, "tine_1", 0, -3.8F, 0, 3.0F, 0.9F, 0.3F, 0.0F, sx * 0.4F);
-        tine(b, "tine_2", 0, -3.8F, 0, 2.6F, 0.9F, -0.3F, 0.0F, sx * -0.45F);
-        tine(beam, "brow", 0, -2.0F, 0, 2.6F, 0.9F, 0.9F, 0.0F, sx * -0.2F);
+        PartDefinition beam = tine(head, side + "_beam", sx * 1.8F, -2.5F, 1.0F, 6.0F, 1.9F, -0.9F, 0.0F, sx * 0.8F);
+        PartDefinition beam2 = tine(beam, "beam_2", 0, -5.7F, 0, 5.0F, 1.5F, 0.7F, 0.0F, sx * -0.5F);
+
+        // front fork F, sweeping forward and slightly in, with G4 rising from it
+        PartDefinition forkF = tine(beam2, "fork_f", 0, -4.7F, 0, 6.0F, 1.2F, 0.8F, 0.0F, sx * -0.4F);
+        tine(forkF, "g4", 0, -3.2F, 0, 4.0F, 0.95F, -1.0F, 0.0F, sx * -0.2F);
+
+        // rear fork, splitting into G2 and G3
+        PartDefinition forkR = tine(beam2, "fork_r", 0, -4.7F, 0, 3.5F, 1.2F, -0.35F, 0.0F, sx * -0.3F);
+        tine(forkR, "g2", 0, -3.2F, 0, 6.0F, 1.0F, -0.2F, 0.0F, sx * -0.1F);
+        tine(forkR, "g3", 0, -3.2F, 0, 5.0F, 1.0F, 0.35F, 0.0F, sx * -0.25F);
+
+        // brow tine G1
+        tine(beam, "brow", 0, -1.8F, 0, 2.4F, 0.9F, 1.4F, 0.0F, sx * -0.3F);
     }
 
     private static void foreLeg(PartDefinition root, String name, float x) {
