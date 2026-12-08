@@ -14,7 +14,7 @@ public class ModEntities {
 
     public static final RegistryObject<EntityType<MuleDeerEntity>> MULE_DEER = ENTITIES.register("mule_deer",
             () -> EntityType.Builder.of(MuleDeerEntity::new, MobCategory.CREATURE)
-                    .sized(0.9F, 1.5F)
+                    .sized(0.9F, 1.6F)
                     .clientTrackingRange(10)
                     .build(new ResourceLocation(MuleDeerMod.MOD_ID, "mule_deer").toString()));
 }

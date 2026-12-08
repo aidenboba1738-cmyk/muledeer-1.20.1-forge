@@ -8,6 +8,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -22,9 +23,11 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(new ResourceLocation(MuleDeerMod.MOD_ID, "mule_deer"), "main");
 
-    private static final float NECK_LEN = 11.0F;   // two stacked neck segments: 5 + 6
-    private static final float NECK_REST = 0.65F;
-    private static final float SHIN_REST = -0.35F; // hind leg hock bend
+    private static final float NECK_LEN = 11.0F;   // 5 + 6, two stacked segments
+    private static final float NECK_REST = 0.5F;
+    private static final float NECK_Y = 8.0F;
+    private static final float NECK_Z = -6.0F;
+    private static final float SHIN_REST = -0.3F;  // hind leg hock bend
     private static final float DEG = (float) Math.PI / 180.0F;
 
     private final ModelPart root, neck, head, tail, legFL, legFR, legBL, legBR;
@@ -50,8 +53,9 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
 
         for (String s : new String[]{"l", "r"}) {
             ModelPart beam = head.getChild(s + "_beam");
-            ModelPart a = beam.getChild("fork_a");
-            ModelPart b = beam.getChild("fork_b");
+            ModelPart beam2 = beam.getChild("beam_2");
+            ModelPart a = beam2.getChild("fork_a");
+            ModelPart b = beam2.getChild("fork_b");
             beams.add(beam);
             tier1.add(a.getChild("tine_1"));
             tier1.add(b.getChild("tine_1"));
@@ -64,88 +68,94 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
     private static PartDefinition tine(PartDefinition parent, String name, float x, float y, float z,
                                        float len, float thick, float rx, float ry, float rz) {
         return parent.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(100, 4)
+                CubeListBuilder.create().texOffs(100, 36)
                         .addBox(-thick / 2.0F, -len, -thick / 2.0F, thick, len, thick),
                 PartPose.offsetAndRotation(x, y, z, rx, ry, rz));
     }
 
-    /** sx = +1 / -1 for the two sides. Beams sweep up and back, then fork, and each fork forks again. */
+    /**
+     * sx = +1 / -1 for the two sides. The main beam rises up and out, curves back inward, then splits into
+     * two forks; each fork splits again (the classic mule deer bifurcated rack). Brow tine near the base.
+     */
     private static void antler(PartDefinition head, String side, float sx) {
-        PartDefinition beam = tine(head, side + "_beam", sx * 1.2F, -2.0F, 0.6F, 6.5F, 1.4F, -0.55F, 0.0F, sx * 0.4F);
-        PartDefinition a = tine(beam, "fork_a", 0, -6.2F, 0, 5.5F, 1.1F, -0.35F, 0.0F, sx * 0.45F);
-        PartDefinition b = tine(beam, "fork_b", 0, -6.2F, 0, 5.0F, 1.1F, 0.7F, 0.0F, sx * -0.1F);
-        tine(a, "tine_1", 0, -4.8F, 0, 3.5F, 0.9F, -0.2F, 0.0F, sx * 0.5F);
-        tine(a, "tine_2", 0, -4.8F, 0, 3.0F, 0.9F, 0.3F, 0.0F, sx * -0.4F);
-        tine(b, "tine_1", 0, -4.3F, 0, 3.5F, 0.9F, 0.3F, 0.0F, sx * 0.35F);
-        tine(b, "tine_2", 0, -4.3F, 0, 3.0F, 0.9F, -0.3F, 0.0F, sx * -0.4F);
-        tine(beam, "brow", 0, -2.2F, 0, 3.0F, 0.9F, 1.0F, 0.0F, sx * -0.3F);
+        PartDefinition beam = tine(head, side + "_beam", sx * 1.6F, -2.5F, 1.0F, 5.0F, 1.6F, -0.55F, 0.0F, sx * 0.6F);
+        PartDefinition beam2 = tine(beam, "beam_2", 0, -4.7F, 0, 5.0F, 1.4F, -0.2F, 0.0F, sx * -0.55F);
+        PartDefinition a = tine(beam2, "fork_a", 0, -4.7F, 0, 5.0F, 1.1F, -0.45F, 0.0F, sx * 0.3F);
+        PartDefinition b = tine(beam2, "fork_b", 0, -4.7F, 0, 4.5F, 1.1F, 0.55F, 0.0F, sx * -0.25F);
+        tine(a, "tine_1", 0, -4.2F, 0, 3.0F, 0.9F, -0.2F, 0.0F, sx * 0.55F);
+        tine(a, "tine_2", 0, -4.2F, 0, 2.6F, 0.9F, 0.3F, 0.0F, sx * -0.45F);
+        tine(b, "tine_1", 0, -3.8F, 0, 3.0F, 0.9F, 0.3F, 0.0F, sx * 0.4F);
+        tine(b, "tine_2", 0, -3.8F, 0, 2.6F, 0.9F, -0.3F, 0.0F, sx * -0.45F);
+        tine(beam, "brow", 0, -2.0F, 0, 2.6F, 0.9F, 0.9F, 0.0F, sx * -0.2F);
     }
 
     private static void foreLeg(PartDefinition root, String name, float x) {
         PartDefinition leg = root.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(50, 18).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F),
-                PartPose.offset(x, 12.0F, -6.0F));
+                CubeListBuilder.create().texOffs(48, 20).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F),
+                PartPose.offset(x, 11.0F, -4.5F));
         leg.addOrReplaceChild("lower",
-                CubeListBuilder.create().texOffs(62, 18).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F),
+                CubeListBuilder.create().texOffs(60, 20).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
     }
 
     private static void hindLeg(PartDefinition root, String name, float x) {
         PartDefinition leg = root.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(70, 18).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
-                PartPose.offset(x, 12.0F, 6.0F));
+                CubeListBuilder.create().texOffs(68, 20).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
+                PartPose.offset(x, 11.0F, 6.5F));
         leg.addOrReplaceChild("shin",
-                CubeListBuilder.create().texOffs(62, 18).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F),
-                PartPose.offsetAndRotation(0.0F, 5.3F, 0.3F, SHIN_REST, 0.0F, 0.0F));
+                CubeListBuilder.create().texOffs(60, 20).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, 5.4F, 0.3F, SHIN_REST, 0.0F, 0.0F));
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
+        CubeDeformation soft = new CubeDeformation(0.25F); // slightly puffy so it reads less boxy
 
-        // deep chest + slimmer hindquarters
+        // deep chest, tucked-up waist, rounded haunches
         root.addOrReplaceChild("body",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-3.5F, -4.0F, -8.0F, 7.0F, 8.0F, 9.0F)
-                        .texOffs(32, 0).addBox(-3.0F, -4.0F, 1.0F, 6.0F, 8.0F, 8.0F),
-                PartPose.offset(0.0F, 11.0F, 0.0F));
+                        .texOffs(0, 0).addBox(-3.5F, -4.0F, -7.0F, 7.0F, 9.0F, 7.0F, soft)
+                        .texOffs(28, 0).addBox(-3.0F, -3.5F, 0.0F, 6.0F, 7.0F, 4.0F, soft)
+                        .texOffs(48, 0).addBox(-3.0F, -4.0F, 4.0F, 6.0F, 8.0F, 5.0F, soft),
+                PartPose.offset(0.0F, 10.0F, 0.0F));
 
-        // two-piece tapering neck
+        // thick two-piece neck, carried fairly upright
         PartDefinition neck = root.addOrReplaceChild("neck",
-                CubeListBuilder.create().texOffs(60, 0).addBox(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F),
-                PartPose.offsetAndRotation(0.0F, 9.0F, -6.5F, NECK_REST, 0.0F, 0.0F));
+                CubeListBuilder.create().texOffs(70, 0).addBox(-3.0F, -5.0F, -2.5F, 6.0F, 5.0F, 5.0F, soft),
+                PartPose.offsetAndRotation(0.0F, NECK_Y, NECK_Z, NECK_REST, 0.0F, 0.0F));
         neck.addOrReplaceChild("neck_top",
-                CubeListBuilder.create().texOffs(80, 0).addBox(-2.0F, -6.0F, -2.0F, 4.0F, 6.0F, 4.0F),
+                CubeListBuilder.create().texOffs(92, 0).addBox(-2.5F, -6.0F, -2.0F, 5.0F, 6.0F, 4.0F, soft),
                 PartPose.offset(0.0F, -5.0F, 0.0F));
 
         PartDefinition head = root.addOrReplaceChild("head",
-                CubeListBuilder.create().texOffs(0, 18).addBox(-2.0F, -2.0F, -4.5F, 4.0F, 4.0F, 6.0F),
-                PartPose.offsetAndRotation(0.0F, 9.0F - NECK_LEN * Mth.cos(NECK_REST),
-                        -6.5F - NECK_LEN * Mth.sin(NECK_REST), 0.45F, 0.0F, 0.0F));
+                CubeListBuilder.create().texOffs(0, 20).addBox(-2.5F, -2.5F, -5.0F, 5.0F, 5.0F, 7.0F),
+                PartPose.offsetAndRotation(0.0F, NECK_Y - NECK_LEN * Mth.cos(NECK_REST),
+                        NECK_Z - NECK_LEN * Mth.sin(NECK_REST), 0.4F, 0.0F, 0.0F));
 
         head.addOrReplaceChild("muzzle",
-                CubeListBuilder.create().texOffs(20, 18).addBox(-1.5F, -0.5F, -8.5F, 3.0F, 3.0F, 4.0F),
+                CubeListBuilder.create().texOffs(24, 20).addBox(-2.0F, -0.5F, -9.0F, 4.0F, 3.0F, 4.0F),
                 PartPose.ZERO);
 
         // big, outward-angled mule deer ears
         head.addOrReplaceChild("ear_l",
-                CubeListBuilder.create().texOffs(34, 18).addBox(0.0F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
-                PartPose.offsetAndRotation(1.6F, -1.2F, 0.8F, 0.0F, 0.0F, 0.65F));
+                CubeListBuilder.create().texOffs(40, 20).addBox(0.0F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
+                PartPose.offsetAndRotation(2.2F, -1.8F, 1.2F, 0.0F, 0.15F, 0.7F));
         head.addOrReplaceChild("ear_r",
-                CubeListBuilder.create().texOffs(34, 18).addBox(-1.0F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
-                PartPose.offsetAndRotation(-1.6F, -1.2F, 0.8F, 0.0F, 0.0F, -0.65F));
+                CubeListBuilder.create().texOffs(40, 20).addBox(-1.0F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
+                PartPose.offsetAndRotation(-2.2F, -1.8F, 1.2F, 0.0F, -0.15F, -0.7F));
 
         antler(head, "l", 1.0F);
         antler(head, "r", -1.0F);
 
-        foreLeg(root, "leg_fl", 2.2F);
-        foreLeg(root, "leg_fr", -2.2F);
-        hindLeg(root, "leg_bl", 2.0F);
-        hindLeg(root, "leg_br", -2.0F);
+        foreLeg(root, "leg_fl", 2.3F);
+        foreLeg(root, "leg_fr", -2.3F);
+        hindLeg(root, "leg_bl", 2.2F);
+        hindLeg(root, "leg_br", -2.2F);
 
         root.addOrReplaceChild("tail",
-                CubeListBuilder.create().texOffs(82, 18).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 5.0F, 1.0F),
-                PartPose.offsetAndRotation(0.0F, 8.0F, 9.0F, 0.3F, 0.0F, 0.0F));
+                CubeListBuilder.create().texOffs(80, 20).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 5.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 7.0F, 9.2F, 0.35F, 0.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 128, 64);
     }
@@ -153,20 +163,19 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
     @Override
     public void setupAnim(MuleDeerEntity e, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
-        // neck + head: grazing lowers both, fighting drops the head with antlers forward
+        // grazing lowers neck and head; fighting drops the head with antlers forward
         float p = Math.max(e.getEatProgress(), e.isFighting() ? 0.55F : 0.0F);
         float neckX = Mth.lerp(p, NECK_REST, 1.9F);
         neck.xRot = neckX;
-        head.y = 9.0F - NECK_LEN * Mth.cos(neckX);
-        head.z = -6.5F - NECK_LEN * Mth.sin(neckX);
-        head.xRot = Mth.lerp(p, 0.45F + headPitch * DEG, 1.5F);
+        head.y = NECK_Y - NECK_LEN * Mth.cos(neckX);
+        head.z = NECK_Z - NECK_LEN * Mth.sin(neckX);
+        head.xRot = Mth.lerp(p, 0.4F + headPitch * DEG, 1.5F);
         head.yRot = netHeadYaw * DEG * (1.0F - p);
 
-        // legs
         if (e.isStotting()) {
-            legFL.xRot = legFR.xRot = -0.6F;
-            legBL.xRot = legBR.xRot = 0.6F;
-            lowFL.xRot = lowFR.xRot = 0.9F;
+            legFL.xRot = legFR.xRot = -0.7F;
+            legBL.xRot = legBR.xRot = 0.7F;
+            lowFL.xRot = lowFR.xRot = 1.0F;
             shinBL.xRot = shinBR.xRot = SHIN_REST + 0.2F;
         } else {
             float swing = Mth.cos(limbSwing * 0.6662F) * 1.2F * limbSwingAmount;
@@ -179,9 +188,8 @@ public class MuleDeerModel extends EntityModel<MuleDeerEntity> {
             shinBL.xRot = SHIN_REST + Math.max(0.0F, swing) * 0.9F;
             shinBR.xRot = SHIN_REST + Math.max(0.0F, -swing) * 0.9F;
         }
-        tail.xRot = 0.3F + Mth.cos(ageInTicks * 0.1F) * 0.03F;
+        tail.xRot = 0.35F + Mth.cos(ageInTicks * 0.1F) * 0.03F;
 
-        // antlers: bucks only, number of tines comes from genetics
         boolean show = e.isBuck() && !e.isBaby();
         int tier = e.getAntlerTier();
         for (ModelPart part : beams) part.visible = show;
